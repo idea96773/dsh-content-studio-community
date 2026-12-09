@@ -1,0 +1,31 @@
+.ev-spread {display:grid;grid-template-columns:minmax(160px, .36fr) minmax(0, 1fr);border:1px solid #d7e0d8;border-radius:8px;overflow:hidden}
+.ev-spread nav {padding:14px;background:#f6f9f5;border-right:1px solid #d7e0d8}
+.ev-spread h3 {font-size:15px;margin:0}
+.ev-claim {display:grid;width:100%;gap:4px;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:10px;margin:7px 0;color:inherit;cursor:pointer}
+.ev-claim[aria-pressed=true] {background:#e7f1e9;border-color:#a9c4b2}
+.ev-claim b {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ev-claim span {color:#526a59;font-size:12px}
+.ev-claim:disabled {cursor:default}
+.ev-panel {min-width:0;display:grid;align-content:start;gap:12px;padding:17px}
+.ev-panel > button {justify-self:start}
+.ev-panel p,.ev-panel blockquote {margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ev-panel blockquote {border-left:3px solid #52896b;padding:12px 15px;background:#f0f6f0;line-height:1.7;font-weight:600}
+.ev-source,.ev-picker {display:grid;gap:8px;padding:13px;border:1px solid #d7e0d8;border-radius:6px;min-width:0}
+.ev-picker {background:#f7faf6}
+.ev-row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.ev-progress {display:grid;gap:3px;font-size:12px;min-width:90px}
+.ev-progress progress {width:100%;height:6px;accent-color:#167654}
+.ev-panel summary,.ev-gate summary,.ev-history summary {cursor:pointer;color:#245f45;font-size:13px}
+.ev-anchor,.ev-source details {min-width:0}
+.ev-context {margin-top:7px;max-height:280px;overflow:auto;padding:10px;border:1px solid #d5e4d9;background:white}
+.ev-context p + p {margin-top:6px}
+.ev-panel mark {background:#e4efb7;color:#283c1b}
+.ev-hint {background:#fcf4dc;color:#715828;padding:7px 10px;border-radius:4px}
+.ev-gate {margin-top:12px;padding:8px 0;border-top:1px solid #d7e0d8}
+.ev-history {margin-bottom:12px}
+.ev-history li,.ev-gate li {overflow-wrap:anywhere}
+@container (max-width:640px) {
+ .ev-spread {grid-template-columns:minmax(0,1fr)}
+ .ev-spread nav {border-right:0;border-bottom:1px solid #d7e0d8}
+ .ev-panel,.ev-spread nav {padding:12px}
+}

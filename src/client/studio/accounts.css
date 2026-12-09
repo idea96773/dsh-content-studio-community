@@ -1,0 +1,278 @@
+/* Account management uses the dashboard's existing typography, surfaces and colour tokens. */
+.ac-columns {
+  display: grid;
+  grid-template-columns: minmax(235px, 0.51fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.ac-list,
+.ac-detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 18px;
+}
+.ac-page .cs-card > header {
+  margin: 0;
+  padding: 12px 0;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 60px;
+}
+.ac-page .ac-detail > header {
+  justify-content: flex-start;
+}
+.ac-detail > header h2 {
+  overflow-wrap: anywhere;
+}
+.ac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.ac-page .cs-button,
+.ac-actions .cs-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.ac-page select,
+.ac-form input,
+.ac-form textarea,
+.ac-search {
+  border: 1px solid var(--cs-line, #e4e8e5);
+  border-radius: 7px;
+  background: var(--cs-canvas-bg, #ffffff);
+  color: var(--cs-ink, #18221f);
+  font: inherit;
+}
+.ac-page select {
+  padding: 4px 7px;
+  font-size: 12px;
+  max-width: 100%;
+}
+.ac-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 6px 8px;
+  color: #596c64;
+}
+.ac-search input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  outline: none;
+  background: transparent;
+}
+.ac-search:focus-within {
+  outline: 2px solid #598673;
+}
+.ac-items {
+  flex: 1;
+  max-height: 460px;
+  overflow: auto;
+}
+.ac-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 68px;
+  text-align: start;
+  cursor: pointer;
+  background: white;
+  border: 0;
+  border-bottom: 1px solid #e5ebe6;
+  padding: 10px;
+  color: inherit;
+  font: inherit;
+}
+.ac-item[aria-pressed='true'] {
+  background: #e8f1e9;
+  border-radius: 7px;
+  border-color: transparent;
+}
+.ac-item i {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #a2bdaa;
+  color: white;
+  font: 600 18px/1 system-ui;
+}
+.ac-item[aria-pressed='true'] i {
+  background: #648d70;
+}
+.ac-item > span:not(.cs-badge) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ac-item b,
+.ac-item small {
+  display: block;
+}
+.ac-item b {
+  font-size: 14px;
+}
+.ac-page .cs-badge {
+  line-height: 1.45;
+}
+.ac-detail h3 {
+  font-size: 15px;
+  margin: 18px 0 7px;
+}
+.ac-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+  margin: 0 0 4px;
+}
+.ac-facts div {
+  display: grid;
+  grid-template-columns: minmax(76px, 0.7fr) minmax(0, 1.3fr);
+  padding: 10px 0;
+  border-bottom: 1px solid #e6ebe6;
+  font-size: 13px;
+  gap: 5px;
+}
+.ac-facts div[data-field='备注'] {
+  grid-column: 1/-1;
+  grid-template-columns: minmax(76px, 0.34fr) minmax(0, 1.66fr);
+}
+.ac-facts dt,
+.ac-detail footer,
+.ac-list footer,
+.ac-blank,
+.ac-empty p {
+  color: #56685f;
+}
+.ac-facts dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ac-links {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.ac-links li {
+  display: grid;
+  grid-template-columns: 20px minmax(110px, 0.75fr) 1fr;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #e7ebe7;
+  padding: 10px 8px;
+  font-size: 13px;
+}
+.ac-links small {
+  background: #f1f4f1;
+  padding: 1px 8px;
+  justify-self: start;
+  border-radius: 5px;
+}
+.ac-detail footer,
+.ac-list footer {
+  border-top: 1px solid #dce3dd;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding: 13px 0;
+  font-size: 12px;
+}
+.ac-detail footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ac-empty,
+.ac-blank {
+  padding: 34px 10px;
+  text-align: center;
+}
+.ac-empty {
+  margin: auto;
+}
+.ac-empty h2 {
+  font-size: 17px;
+}
+.ac-form {
+  display: grid;
+  gap: 12px;
+  font:
+    14px/1.5 'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+}
+.ac-form .ac-field {
+  display: grid;
+  gap: 4px;
+}
+.ac-form input,
+.ac-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 9px;
+}
+.ac-form input[readonly] {
+  background: #f5f7f3;
+}
+.ac-form [role='alert'],
+.ac-notice,
+.cs-account-warning,
+.cs-account-message {
+  padding: 8px 12px;
+  background: #f4f4e9;
+  color: #344e3e;
+}
+.cs-mast .cs-field select {
+  max-width: min(190px, 38vw);
+  cursor: pointer;
+  color: #253d34;
+}
+@container (max-width:850px) {
+  .ac-columns {
+    grid-template-columns: minmax(190px, 0.44fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .ac-facts {
+    grid-template-columns: 1fr;
+  }
+  .ac-facts div[data-field='备注'] {
+    grid-template-columns: minmax(76px, 0.7fr) minmax(0, 1.3fr);
+  }
+  .ac-list,
+  .ac-detail {
+    padding: 0 12px;
+  }
+}
+@container (max-width:640px) {
+  .ac-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ac-items {
+    max-height: 225px;
+  }
+  .ac-page .cs-heading {
+    align-items: center;
+  }
+  .ac-page .cs-heading p {
+    max-width: 28ch;
+  }
+  .ac-page .cs-heading .cs-button {
+    flex-shrink: 0;
+  }
+}

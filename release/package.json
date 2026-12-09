@@ -1,0 +1,68 @@
+{
+  "name": "@idea96773/dsh-content-studio",
+  "version": "0.1.0-beta.12",
+  "private": false,
+  "description": "DSH Content Studio · 公众号内容创作与多渠道分发工作台",
+  "author": "DSH Content Studio 项目组",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/idea96773/dsh-content-studio-community.git"
+  },
+  "bugs": "https://github.com/idea96773/dsh-content-studio-community/issues",
+  "homepage": "https://github.com/idea96773/dsh-content-studio-community",
+  "license": "SEE LICENSE IN NOTICES.md",
+  "icon": "./icon.svg",
+  "type": "module",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": "0.2.2-rc.5 || 0.2.3-alpha.4"
+  },
+  "main": "./lib/index.js",
+  "types": "./lib/types/host/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/host/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": "./lib/client.js",
+    "./shared": {
+      "types": "./lib/types/shared/index.d.ts",
+      "default": "./lib/shared.js"
+    },
+    "./locale/*": "./locale/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "licenses",
+    "NOTICES.md",
+    "COMPONENTS.json",
+    "SOURCE.json"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-commands",
+        "@deepseek-ai/dsh-client-ui-input-trigger"
+      ]
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "wechat",
+    "content-studio"
+  ],
+  "studioEdition": "general"
+}

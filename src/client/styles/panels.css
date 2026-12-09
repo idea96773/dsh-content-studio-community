@@ -1,0 +1,345 @@
+/*
+ * 面板页样式：选题中心 / 定时任务 / 通用表格。
+ * 颜色一律 var(--ww-*)；线框分层；行高 44px 触摸底线。
+ * v0.2：写作台/文章库退役（工作区化），topic/article-card 样式已删。
+ */
+
+/* ---------- 选题中心 ---------- */
+
+.ww-hotspots { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--ww-space-6); align-items: start; }
+
+.ww-hotspots--narrow { grid-template-columns: minmax(0, 1fr); }
+
+/* 窄态（v2 §1b-2）：关键词栏折叠为列表上方单行横条（chips 横滚），不占下方黄金位 */
+.ww-hotspots--narrow .ww-hotspots__keywords {
+  order: -1;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: var(--ww-space-2) var(--ww-space-3);
+  gap: var(--ww-space-3);
+}
+
+.ww-hotspots--narrow .ww-keywords { flex-wrap: nowrap; }
+.ww-hotspots--narrow .ww-aside-title,
+.ww-hotspots--narrow .ww-aside-empty { display: none; }
+.ww-hotspots--narrow .ww-keywords__add { flex: none; }
+
+.ww-hotspot-list { list-style: none; margin: 0; padding: 0; border: var(--ww-border-width) solid var(--ww-border); border-radius: var(--ww-radius-lg); overflow: hidden; box-shadow: var(--ww-shadow-card); }
+
+.ww-hotspot { border-bottom: var(--ww-border-width) solid var(--ww-divider); background: var(--ww-surface); }
+.ww-hotspot:last-child { border-bottom: none; }
+.ww-hotspot--hit { background: var(--ww-accent-subtle); }
+
+.ww-hotspot__liner { position: relative; display: flex; align-items: center; }
+
+.ww-hotspot__row {
+  appearance: none;
+  font: inherit;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ww-space-3);
+  min-height: var(--ww-row-h);
+  padding: 0 var(--ww-space-4);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ww-fg);
+  transition: background var(--ww-motion-fast) var(--ww-ease);
+}
+
+.ww-hotspot__row:hover { background: var(--ww-interactive-hover); }
+
+/* L5 动作前置：默认隐形，行 hover / 键盘聚焦（:focus-within）时浮现 */
+.ww-hotspot__write {
+  appearance: none;
+  font: inherit;
+  font-size: var(--ww-text-sm);
+  position: absolute;
+  right: var(--ww-space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ww-space-1);
+  height: 28px;
+  padding: 0 var(--ww-space-2);
+  color: var(--ww-fg-secondary);
+  background: var(--ww-surface);
+  border: var(--ww-border-width) solid var(--ww-border);
+  border-radius: var(--ww-radius-md);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition: opacity var(--ww-motion-fast) var(--ww-ease), transform var(--ww-motion-fast) var(--ww-ease), background var(--ww-motion-fast) var(--ww-ease);
+}
+
+.ww-hotspot__liner:hover .ww-hotspot__write,
+.ww-hotspot__liner:focus-within .ww-hotspot__write {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.ww-hotspot__write:hover { background: var(--ww-interactive-hover); color: var(--ww-fg); border-color: var(--ww-border-strong); }
+
+/* P6：触屏（hover:none）无悬停路径，「写这个」常显 fallback。
+ * 按钮自带 surface 实底 + 1px 边框，覆盖在行尾 meta/箭头上仍可读，无需改定位。 */
+@media (hover: none) {
+  .ww-hotspot__write {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+.ww-hotspot__rank { font-family: var(--ww-font-code); font-size: var(--ww-text-sm); color: var(--ww-fg-tertiary); min-width: 2.5em; }
+
+/* Bluewash §4-3（uiux-color-theme-design）：Top3 名次橙 + 500 字重；
+ * 4+ 保持 fg-tertiary/400。双色数据节奏：蓝=命中行底，橙=热度名次。
+ * Top3 同色不分金银铜（反廉价 §6-9，不做奖牌色系）。 */
+.ww-hotspot__rank--top {
+  color: var(--ww-rank-top);
+  font-weight: var(--ww-weight-medium);
+}
+
+.ww-hotspot__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ww-hotspot__meta { font-size: var(--ww-text-sm); color: var(--ww-fg-tertiary); white-space: nowrap; }
+
+.ww-hotspot__expand { padding: 0 var(--ww-space-4) var(--ww-space-3); display: flex; flex-direction: column; gap: var(--ww-space-2); border-top: var(--ww-border-width) solid var(--ww-divider); }
+
+.ww-hotspots__keywords {
+  border: var(--ww-border-width) solid var(--ww-border);
+  border-radius: var(--ww-radius-lg);
+  padding: var(--ww-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-space-3);
+  background: var(--ww-surface);
+  box-shadow: var(--ww-shadow-card);
+  /* v2 §2-3 白卡 hover 反馈：只提边框（hover 不换阴影档，§D4-0 总则） */
+  transition: border-color var(--ww-motion-base) var(--ww-ease);
+}
+
+.ww-hotspots__keywords:hover {
+  border-color: var(--ww-border-strong);
+}
+
+.ww-aside-title { margin: 0; font-size: var(--ww-text-md); font-weight: var(--ww-weight-medium); }
+
+.ww-aside-empty { margin: 0; font-size: var(--ww-text-sm); color: var(--ww-fg-secondary); }
+
+.ww-keywords { display: flex; flex-wrap: wrap; gap: var(--ww-space-2); }
+.ww-keywords__add { display: flex; gap: var(--ww-space-2); align-items: center; }
+
+/* P5：Pill 本体不再整删；× 独立点击目标，Pill 悬停时才显色提示可点 */
+.ww-keyword { display: inline-flex; max-width: 100%; }
+
+.ww-keyword__x {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: var(--ww-space-1);              /* 16 icon + 4×2 = 24px 热区，负 margin 不撑大 Pill */
+  margin: 0 calc(-1 * var(--ww-space-1)) 0 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ww-fg-caption);
+  border-radius: var(--ww-radius-sm);
+  cursor: pointer;
+  transition: color var(--ww-motion-fast) var(--ww-ease);
+}
+
+/* 默认 × 半隐（caption 色）；Pill 悬停 / × 自身悬停 / 键盘聚焦时显色 */
+.ww-keyword:hover .ww-keyword__x,
+.ww-keyword__x:hover,
+.ww-keyword__x:focus-visible { color: var(--ww-fg); }
+
+.ww-filter-toggle {
+  appearance: none;
+  font: inherit;
+  font-size: var(--ww-text-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ww-space-2);
+  padding: var(--ww-space-2) var(--ww-space-3);
+  border: var(--ww-border-width) solid var(--ww-border);
+  border-radius: var(--ww-radius-md);
+  background: none;
+  color: var(--ww-fg-secondary);
+  cursor: pointer;
+}
+
+.ww-filter-toggle--on { background: var(--ww-accent-subtle); color: var(--ww-fg); border-color: var(--ww-accent); }
+
+/* ---------- 定时任务 ---------- */
+
+.ww-schedule { display: flex; flex-direction: column; gap: var(--ww-space-4); }
+
+.ww-schedule-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ww-space-3); }
+
+.ww-schedule-card {
+  background: var(--ww-surface);
+  border: var(--ww-border-width) solid var(--ww-border);
+  border-radius: var(--ww-radius-lg);
+  padding: var(--ww-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-space-2);
+  box-shadow: var(--ww-shadow-card);
+  /* 白卡 hover 反馈：只提边框（hover 不换阴影档，§D4-0 总则） */
+  transition: border-color var(--ww-motion-base) var(--ww-ease);
+}
+
+.ww-schedule-card:hover {
+  border-color: var(--ww-border-strong);
+}
+.ww-schedule-card--paused { background: var(--ww-surface-sunken); }
+
+.ww-schedule-card__head { display: flex; align-items: center; gap: var(--ww-space-2); }
+.ww-schedule-card__name { font-weight: var(--ww-weight-medium); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ww-schedule-card__body { display: flex; flex-direction: column; gap: var(--ww-space-1); }
+.ww-schedule-card__human { margin: 0; font-size: var(--ww-text-sm); color: var(--ww-fg-secondary); }
+/* P4：可见 RRULE code 段已删（rrule 移入人话行 title attr），孤儿规则一并清除 */
+.ww-schedule-card__target { margin: 0; font-size: var(--ww-text-sm); color: var(--ww-fg-tertiary); }
+.ww-schedule-card__actions { display: flex; gap: var(--ww-space-2); flex-wrap: wrap; align-items: center; }
+
+.ww-schedule-card__more {
+  appearance: none;
+  border: none;
+  background: none;
+  color: var(--ww-fg-secondary);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ww-radius-md);
+  cursor: pointer;
+  transition: background var(--ww-motion-fast) var(--ww-ease), color var(--ww-motion-fast) var(--ww-ease);
+}
+
+.ww-schedule-card__more:hover { background: var(--ww-interactive-hover); color: var(--ww-fg); }
+
+.ww-history { list-style: none; margin: 0; padding: 0; border-top: var(--ww-border-width) solid var(--ww-divider); }
+
+.ww-history__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-space-3);
+  min-height: var(--ww-row-h);
+  border-bottom: var(--ww-border-width) solid var(--ww-divider);
+  font-size: var(--ww-text-sm);
+  transition: background var(--ww-motion-fast) var(--ww-ease);
+}
+
+.ww-history__item:hover { background: var(--ww-interactive-hover); }
+
+.ww-history__time { font-family: var(--ww-font-code); font-size: var(--ww-text-xs); color: var(--ww-fg-tertiary); white-space: nowrap; }
+.ww-history__topic { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ww-history__duration { font-family: var(--ww-font-code); font-size: var(--ww-text-xs); color: var(--ww-fg-secondary); }
+.ww-history__error { color: var(--ww-danger); font-size: var(--ww-text-sm); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- 逐条 AI 速览块（v0.3 R1，uiux-v0.3-design §D1） ----------
+ * 行内嵌入件：无卡框无阴影无 hover——分层由 .ww-hotspot__expand 的
+ * border-top 提供。QA qa-digest 修复（2026-08-20）+ Bluewash v1.2.0：
+ * accent-subtle 转 dark 双态后徽记底色方案解锁（原 static 值深色刺眼风险解除）。 */
+
+.ww-hotspot__digest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-space-2);
+  min-width: 0;
+}
+
+.ww-hotspot__digest-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;            /* 窄态徽记/时间自然折次行，不溢出 */
+  gap: var(--ww-space-2);
+  min-height: 28px;
+}
+
+.ww-hotspot__digest-icon { color: var(--ww-fg-tertiary); display: inline-flex; }
+
+.ww-hotspot__digest-label {
+  font-size: var(--ww-text-sm);
+  font-weight: var(--ww-weight-medium);
+  color: var(--ww-fg-secondary);
+}
+
+/* source 徽记（QA 修复升级底色档）：article = 读过原文（success 语义色——
+ * 「已核实」状态用语义色不用识别色）；title = 仅凭标题降级（中性 sunken 底 +
+ * 三级字 + eye-off icon 传降级感，非警示——降级是常态路径不是错误）。
+ * 有底色后补内距成 pill；文案自说明 + icon 形状冗余承载语义。 */
+.ww-hotspot__digest-source {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ww-space-1);
+  font-size: var(--ww-text-xs);
+  padding: 2px var(--ww-space-2);
+  border-radius: var(--ww-radius-full);
+  white-space: nowrap;
+}
+
+.ww-hotspot__digest-source--article {
+  background: var(--ww-success-subtle);
+  color: var(--ww-success);
+}
+
+.ww-hotspot__digest-source--title {
+  background: var(--ww-surface-sunken);
+  color: var(--ww-fg-tertiary);
+}
+
+.ww-hotspot__digest-time {
+  font-size: var(--ww-text-xs);
+  color: var(--ww-fg-caption);
+  margin-left: auto;          /* 时间靠右，与头部行左侧信息形成呼吸 */
+  white-space: nowrap;
+}
+
+.ww-hotspot__digest-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-space-1);
+  font-size: var(--ww-text-sm);
+  line-height: var(--ww-leading-body);
+  color: var(--ww-fg);
+  overflow-wrap: break-word;  /* 长英文标题/域名安全断行 */
+}
+
+/* loading 预期提示（QA 修复）：骨架下方一行小字给时长预期，缓解「卡死感」 */
+.ww-hotspot__digest-wait {
+  margin: 0;
+  font-size: var(--ww-text-xs);
+  color: var(--ww-fg-caption);
+}
+
+/* 仅凭标题 caption（QA 修复）：未读原文的解读参考性声明，防误导 */
+.ww-hotspot__digest-note {
+  margin: var(--ww-space-1) 0 0;
+  font-size: var(--ww-text-xs);
+  color: var(--ww-fg-tertiary);
+}
+
+.ww-hotspot__digest-lead { margin: 0; }
+
+.ww-hotspot__digest-prefix { font-weight: var(--ww-weight-bold); }
+
+.ww-hotspot__digest-point {
+  margin: 0;
+  display: flex;
+  gap: var(--ww-space-2);
+  padding-left: var(--ww-space-2);
+}
+
+.ww-hotspot__digest-mark { color: var(--ww-fg-tertiary); flex: none; }
+
+.ww-hotspot__digest-body > p { margin: 0; }
+

@@ -1,0 +1,6 @@
+- insert:
+    - id: content-studio
+      name: "@idea96773/dsh-content-studio"
+      config:
+        agentToolsEnabled: true
+        schedulerTickSeconds: 30

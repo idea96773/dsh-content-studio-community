@@ -1,0 +1,134 @@
+# main 的推送，以及面向 main 或当前编辑器主线的 PR，执行插件和官网检查。
+# release.yml 通过 workflow_call 复用本文件的 plugin-gate job。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin-gate:
+    name: 插件门禁 (lint/typecheck/test/p0/build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci --legacy-peer-deps
+
+      - name: 审核生产依赖的高危漏洞
+        run: npm audit --omit=dev --audit-level=high
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装本机图片解码依赖
+        run: python -m pip install "Pillow>=11.3"
+
+      - name: 门禁（lint → typecheck → test → P0 → build）
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test -- --maxWorkers=2
+          npm run check:p0
+          npm run build
+
+      - name: 验证构建产物契约
+        run: |
+          test -f lib/client.js
+          grep -q '__ModuleLoader__' lib/client.js
+          echo "lib/client.js 存在且含 __ModuleLoader__ 加载契约标记"
+
+      # lib/ 自 2026-08-28 起不再入库（.gitignore 忽略），改由 prepublishOnly 在发布时
+      # 构建并打进 npm 包。所以这里不再比对 git 里的 lib/（已恒为空），改为校验 npm 包
+      # 真实内容：发布产物必须含运行所需的 lib/ 与 cordis.patch.yml，防止 files 白名单
+      # 或构建配置出错导致安装侧拿到残包。
+      - name: 校验 npm 包内容（lib/ + cordis.patch.yml）
+        run: |
+          npm pack --dry-run --json > /tmp/pack.json
+          node -e '
+            const files = JSON.parse(require("fs").readFileSync("/tmp/pack.json", "utf8"))[0].files.map((f) => f.path);
+            const need = ["lib/index.js", "lib/client.js", "lib/shared.js", "cordis.patch.yml", "package.json"];
+            const missing = need.filter((p) => !files.includes(p));
+            if (missing.length) {
+              console.error("npm 包缺少必需文件: " + missing.join(", "));
+              process.exit(1);
+            }
+            console.log("npm 包包含: " + need.join(", "));
+          '
+
+      - name: 构建并校验产品候选 tgz
+        if: github.event_name != 'workflow_dispatch'
+        run: npm run release:candidate
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.event.repository.private
+        with:
+          name: private-product-${{ github.sha }}
+          path: dist-release/
+          retention-days: 7
+          if-no-files-found: error
+
+  windows-short-path:
+    name: Windows 8.3 路径回归
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - name: 使用 Windows 系统卷验证真实短路径
+        shell: pwsh
+        run: |
+          $env:TEMP = Join-Path $env:LOCALAPPDATA 'Temp'
+          $env:TMP = $env:TEMP
+          # This integration case starts real Windows processes for multiple path spellings.
+          npx vitest run tests/host/library-scan.test.ts --testTimeout 30000 -t "imports the same material through Windows long, mixed and short paths"
+      - name: 验证 Windows 当前用户的知乎凭据保护及额度锁
+        env:
+          SEC01_ARTIFACT_DIR: ${{ runner.temp }}/sec01-portability
+        run: npx vitest run tests/host/sector-discovery.test.ts tests/host/owned-credentials.test.ts tests/host/credential-migration.test.ts --maxWorkers=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sec01-synthetic-ciphertext
+          path: ${{ runner.temp }}/sec01-portability/synthetic.dpapi
+          if-no-files-found: error
+          retention-days: 1
+      - name: 在临时安装目录验证代码升级、备份和回退
+        shell: pwsh
+        run: |
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tests/e2e/qa-maintenance-rehearsal.ps1
+
+  windows-foreign-restore:
+    name: Windows 跨机器凭据恢复
+    needs: windows-short-path
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: sec01-synthetic-ciphertext
+          path: ${{ runner.temp }}/sec01-restore
+      - name: 在另一台临时机器验证拒绝解密和重新授权
+        shell: pwsh
+        run: ./tests/e2e/sec01-foreign-restore.ps1 -Fixture (Join-Path $env:RUNNER_TEMP 'sec01-restore/synthetic.dpapi')
+

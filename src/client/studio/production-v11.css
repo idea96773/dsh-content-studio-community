@@ -1,0 +1,628 @@
+/* ============================================================
+ * Content Studio 文章生产模块 V1.1 视觉规范
+ * 保持浅灰绿 #F5F7F3 底色、深绿 #0C6351 主色、白色卡片与细边框，
+ * 创作型编辑区充分利用剩余屏幕空间，并保持 AUD-06 / AUD-22 窄屏兼容。
+ * ============================================================ */
+
+.cs-prod-header {
+  container-type: inline-size;
+  background: #ffffff;
+  border-bottom: 1px solid var(--cs-line, #dce3dd);
+  padding: 12px clamp(14px, 2vw, 24px) 10px;
+  display: grid;
+  gap: 10px;
+  flex: none;
+}
+
+.cs-prod-header--compact {
+  padding: 5px clamp(12px, 1.8vw, 20px);
+  gap: 0;
+}
+
+.cs-prod-header--compact .cs-prod-tabs button {
+  padding: 4px 10px;
+  min-height: 28px;
+  font-size: 12px;
+}
+
+.cs-prod-header--compact[data-editor-active] .cs-prod-tabs {
+  gap: 6px 10px;
+}
+
+.cs-prod-header--compact .cs-import-trigger {
+  padding: 4px 10px;
+  min-height: 28px;
+}
+
+.cs-prod-head-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cs-prod-head-title {
+  min-width: 0;
+}
+
+.cs-prod-head-title h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+  color: var(--cs-ink, #202f2c);
+}
+
+.cs-prod-head-title p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--cs-muted, #586b60);
+  line-height: 1.45;
+}
+
+.cs-prod-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cs-prod-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.cs-prod-pill--ok {
+  background: #e6f4ea;
+  color: #145b42;
+}
+
+.cs-prod-pill--warn {
+  background: #fbf4e6;
+  border-color: #ead8b8;
+  color: #6e481a;
+  cursor: pointer;
+}
+
+.cs-prod-pill--warn:hover {
+  background: #f5ebd5;
+}
+
+.cs-prod-head-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cs-prod-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cs-prod-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #465b50;
+  border-radius: 7px;
+  padding: 6px 12px;
+  min-height: 32px;
+  font: 550 13px/1.3 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.cs-prod-tabs button:hover {
+  background: var(--cs-tint, #e8f1e9);
+  color: var(--cs-green, #0c6351);
+}
+
+.cs-prod-tabs button[aria-current='page'] {
+  background: var(--cs-green, #0c6351);
+  border-color: var(--cs-green, #0c6351);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.cs-prod-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cs-import-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #b9cebf;
+  background: #f2f8f3;
+  color: var(--cs-green, #0c6351);
+  border-radius: 7px;
+  padding: 6px 12px;
+  min-height: 32px;
+  font: 600 12px/1.35 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.cs-import-trigger:hover {
+  background: #e5f1e7;
+  border-color: var(--cs-green, #0c6351);
+}
+
+.cs-import-trigger--primary {
+  background: var(--cs-green, #0c6351);
+  border-color: var(--cs-green, #0c6351);
+  color: #ffffff;
+}
+
+.cs-import-trigger--primary:hover {
+  background: #094f40;
+  border-color: #094f40;
+  color: #ffffff;
+}
+
+/* ---------- Empty State (Three Clear Paths) ---------- */
+
+.cs-empty-prod {
+  container-type: inline-size;
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 20px clamp(14px, 2vw, 24px) 32px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.cs-prod-callout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fbf5e8;
+  border: 1px solid #ead8b8;
+  color: #6b4719;
+  font-size: 13px;
+}
+
+.cs-prod-callout strong {
+  display: block;
+  font-size: 13px;
+}
+
+.cs-prod-callout p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cs-empty-prod .ww-startup {
+  width: 100%;
+  margin: 0;
+  padding: 20px 22px;
+  border-radius: 10px;
+  border: 1px solid var(--cs-line, #dce3dd);
+  box-shadow: none;
+}
+
+.cs-startup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cs-startup-head-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cs-startup-head-main .ww-startup__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.cs-startup-head-main .ww-startup__subtitle {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.cs-prod-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cs-prod-path-card {
+  background: #ffffff;
+  border: 1px solid var(--cs-line, #dce3dd);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.cs-prod-path-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-prod-path-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--cs-ink, #202f2c);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cs-prod-path-card p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cs-muted, #586b60);
+  line-height: 1.55;
+}
+
+.cs-prod-path-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* ---------- With-Article Workbench & Editor Polish ---------- */
+
+.cs-shell[data-production='true'] .cs-mast {
+  min-height: 44px;
+  padding-block: 4px;
+}
+
+.cs-shell[data-focus='true'] {
+  background: #ffffff;
+}
+
+.cs-shell .ww-workbench {
+  padding-bottom: 0;
+}
+
+.cs-shell .ww-rail {
+  width: 248px;
+  background: #fbfcf9;
+  border-right: 1px solid var(--cs-line, #dce3dd);
+}
+
+.cs-shell .ww-rail--collapsed {
+  width: 0;
+  border-right: 0;
+}
+
+.ww-rail__section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 650;
+  color: #365044;
+}
+
+.ww-rail__count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e8f1e9;
+  color: #0c6351;
+}
+
+.cs-shell .ww-rail-btn--active {
+  background: #e8f1e9;
+  border-left: 3px solid #0c6351;
+  font-weight: 600;
+  color: #0c6351;
+}
+
+.cs-shell .ww-rail__filter-chip--on {
+  background: #e8f1e9;
+  color: #0c6351;
+  font-weight: 600;
+}
+
+.cs-shell .ww-editor-head {
+  background: #ffffff;
+  border-bottom: 1px solid var(--cs-line, #dce3dd);
+  padding: 5px 12px 5px 10px;
+  min-height: 42px;
+}
+
+.ww-editor-head__right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex: none;
+}
+
+.cs-ed-ver-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eef3ee;
+  color: #365044;
+  font: 600 11px/1.5 var(--ww-font-code, monospace);
+  white-space: nowrap;
+  flex: none;
+}
+
+.cs-ed-review-pill,
+.cs-ed-cover-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: 600 11px/1.45 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+}
+
+.cs-ed-review-pill--ok,
+.cs-ed-cover-chip--ok {
+  background: #e6f4ea;
+  border-color: #bfe0cb;
+  color: #145b42;
+}
+
+.cs-ed-review-pill--warn,
+.cs-ed-cover-chip--warn {
+  background: #fbf4e6;
+  border-color: #ead8b8;
+  color: #6e481a;
+}
+
+.cs-ed-review-pill--err {
+  background: #fef2f0;
+  border-color: #f2c4bc;
+  color: #9a2c1f;
+}
+
+.cs-ed-review-pill--neutral {
+  background: #eef2ee;
+  border-color: #d6e0d8;
+  color: #42594e;
+}
+
+.cs-ed-quick-btn--primary {
+  background: var(--cs-green, #0c6351);
+  border-color: var(--cs-green, #0c6351);
+  color: #ffffff;
+}
+
+.cs-ed-quick-btn--primary:hover {
+  background: #094f40;
+  border-color: #094f40;
+  color: #ffffff;
+}
+
+.cs-ed-quick-btn--focus-on {
+  background: #e8f1e9;
+  border-color: #0c6351;
+  color: #0c6351;
+  font-weight: 600;
+}
+
+.cs-shell .ww-cover {
+  min-height: 32px;
+  padding: 2px 12px;
+}
+
+.cs-shell .ww-editor-body {
+  padding: 8px 10px;
+}
+
+.cs-shell .ww-statusstrip {
+  min-height: 30px;
+  padding: 2px 12px;
+}
+
+.ww-editor-head .ww-rail__toggle--labeled {
+  width: auto;
+  min-width: max-content;
+  flex: none;
+  white-space: nowrap;
+  padding: 0 9px;
+  gap: 5px;
+  font: 550 12px/1 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  border: 1px solid var(--cs-line, #d5e0d7);
+  background: var(--cs-surface-subtle, #fafbf9);
+}
+
+.ww-editor-head .ww-rail__toggle--labeled[aria-expanded='true'] {
+  background: var(--cs-brand-soft, #eaf4ef);
+  border-color: var(--cs-brand, #0c6351);
+  color: var(--cs-brand, #0c6351);
+}
+
+.ww-statusstrip__img-warn {
+  appearance: none;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid #ead8b8;
+  background: #fbf4e6;
+  color: #6e481a;
+  cursor: pointer;
+}
+
+.ww-statusstrip__img-warn:hover {
+  background: #f5e8cc;
+}
+
+/* Give the manuscript title and its status a row of their own when both tool groups no longer fit. */
+.ww-editor-page > .ww-editor-head:has(.ww-editor-head__right) {
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-block: 8px;
+}
+.ww-editor-head:has(.ww-editor-head__right) .ww-editor-head__main {
+  flex: 1 1 440px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.ww-editor-head__right {
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.ww-editor-head__right .ww-editor-head__actions {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+@container ww-editor-page (max-width: 1160px) {
+  .ww-editor-head:has(.ww-editor-head__right) .ww-editor-head__main { flex-basis: 100%; }
+  .ww-editor-head:has(.ww-editor-head__right) .ww-editor-head__title { flex: 1 1 12ch; }
+}
+@container ww-editor-page (max-width: 680px) {
+  .ww-editor-head .ww-rail__toggle-label { display: none; }
+  .ww-editor-head__right .ww-editor-head__actions { flex-basis: auto; }
+}
+
+.cs-shell .ww-view-tab--active {
+  color: #0c6351;
+}
+
+.cs-shell .ms-history-launchbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 16px;
+  background: #f8faf7;
+  border-bottom: 1px solid #e6ece7;
+}
+
+.cs-ed-sub-left,
+.cs-ed-sub-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cs-ed-rewrite-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #52685d;
+  background: #eef3ee;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.cs-ed-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #ced9cf;
+  background: #ffffff;
+  color: #284038;
+  border-radius: 6px;
+  padding: 4px 10px;
+  min-height: 28px;
+  font: 550 12px/1.3 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  cursor: pointer;
+}
+
+.cs-ed-quick-btn:hover {
+  background: #eef4ee;
+  border-color: #93b09f;
+  color: #0c6351;
+}
+
+.cs-shell .ww-editor-body {
+  background: var(--cs-page, #f5f7f3);
+}
+
+.cs-shell .ww-editor__toolbar {
+  background: #fbfcf9;
+  border-bottom: 1px solid #e6ece7;
+}
+
+.cs-shell .ww-statusstrip {
+  background: #fbfcf9;
+  border-top: 1px solid var(--cs-line, #dce3dd);
+}
+
+.cs-save-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cs-save-pill--ok {
+  background: #e6f4ea;
+  color: #145b42;
+}
+
+.cs-save-pill--busy {
+  background: #fbf4e6;
+  color: #6e481a;
+}
+
+@container (max-width: 720px) {
+  .cs-prod-paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ww-startup__form {
+    flex-direction: column;
+  }
+  .cs-ed-rewrite-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .cs-prod-paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ww-startup__form {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,8 @@
+.dp-panel>header,.dp-panel .dp-times { display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap; }
+.dp-panel>header h2 {margin:0}.dp-panel>header+p {margin-top:12px}
+.dp-panel .dp-fields {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.dp-panel .dp-check {display:flex;align-items:baseline;gap:8px}
+.dp-panel footer {margin:12px 0}.dp-panel .dp-times{border-top:1px solid #d9e2dc;padding-top:12px}
+.dp-panel .dp-times span {color:#516358}.dp-times strong,.dp-batch small {display:block}
+.dp-panel details {margin-top:10px}.dp-panel summary{cursor:pointer}
+.dp-batch {padding:8px 0;border-top:1px solid #dde5df}.dp-batch p {margin:3px 0}

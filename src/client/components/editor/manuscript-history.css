@@ -1,0 +1,68 @@
+.ms-history-launchbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; padding-right:12px; }
+.ms-history-open,.ms-history-back { display:inline-flex; align-items:center; gap:6px; border:0; padding:6px 9px; background:transparent; border-radius:5px; cursor:pointer; font:inherit; color:var(--ww-fg-secondary); }
+.ms-history-open:hover,.ms-history-back:hover { background:var(--ww-interactive-hover); color:var(--ww-fg); }
+.ms-history-page { background:#f3f5f0; color:#21382e; }
+.ms-history-scroll { flex:1; min-height:0; overflow:auto; padding:clamp(10px,2.5%,30px); container-type:inline-size; }
+.ms-history { background:#fff; color:#21382e; border:1px solid #d5dfd7; border-radius:10px; max-width:1210px; margin:0 auto; overflow:hidden; font-size:14px; line-height:1.65; }
+.ms-history h2,.ms-history h3,.ms-history h4,.ms-history-dialog h2 { color:inherit; line-height:1.4; margin:0; }
+.ms-history h2,.ms-history-dialog h2 { font-size:20px; }
+.ms-history h3 { font-size:17px; }
+.ms-history h4 { font-size:14px; }
+.ms-history p { margin:0; }
+.ms-history button,.ms-history-dialog button { font-family:inherit; cursor:pointer; }
+.ms-history button:focus-visible,.ms-history-dialog button:focus-visible,.ms-history input:focus-visible { outline:3px solid #37846d; outline-offset:-2px; }
+.ms-history button:disabled,.ms-history-dialog button:disabled { opacity:1; color:#526459; background:#e7ece8; border-color:#cad5cd; cursor:not-allowed; }
+.ms-history__head,.ms-history__foot,.ms-history__bar,.ms-history__labels { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.ms-history__head,.ms-history__foot { padding:17px 22px; }
+.ms-history__head { border-bottom:1px solid #dbe2db; }
+.ms-history__head p,.ms-history small,.ms-history__list time { font-size:13px; color:#53675a; }
+.ms-history__badge { border-radius:4px; font-size:12px; background:#e9eee7; padding:2px 8px; }
+.ms-history__grid { display:grid; grid-template-columns:clamp(165px,22%,213px) minmax(0,1fr); min-height:360px; }
+.ms-history__list { background:#fafbf8; padding:16px 10px; border-right:1px solid #dce3dc; }
+.ms-history__list h3 { font-size:13px; margin:3px 10px 12px; }
+.ms-history__list button { display:block; width:100%; border:1px solid transparent; border-radius:7px; background:transparent; color:inherit; font-size:14px; text-align:left; padding:9px 10px; margin-bottom:5px; }
+.ms-history__list button:hover { background:#eff4ee; }
+.ms-history__list button[aria-pressed="true"] { background:#eaf3eb; border-color:#9dbda8; }
+.ms-history__list button span { display:inline-block; margin-left:6px; font-size:12px; color:#275a40; }
+.ms-history__list time { display:block; margin-top:3px; font-size:12px; }
+.ms-history__comparison { padding:20px; min-width:0; }
+.ms-history__bar { margin-bottom:16px; }
+.ms-history__bar label { display:flex; align-items:center; gap:5px; cursor:pointer; }
+.ms-history__bar input { accent-color:#226b4d; }
+.ms-history__labels { margin:16px 0 7px; }
+.ms-history__rows,.ms-history__fields { border:1px solid #dce3dc; border-radius:7px; overflow:hidden; }
+.ms-history__row { display:grid; grid-template-columns:30px minmax(0,1fr); gap:3px; padding:10px 9px; border-bottom:1px solid #fff; }
+.ms-history__row>span { font:600 18px/1.5 monospace; text-align:center; }
+.ms-history__row small { font-size:12px; color:inherit; font-weight:600; }
+.ms-history__row p,.ms-history__fields dd { white-space:pre-wrap; overflow-wrap:anywhere; }
+.ms-history__row p { margin:3px 0; font-size:15px; }
+.ms-history__row--delete,.ms-history__old { background:#f9ece6; color:#693a2c; }
+.ms-history__row--insert,.ms-history__new { background:#e6f2e9; color:#21573a; }
+.ms-history__row--same { background:#f7f8f5; color:#536157; }
+.ms-history .ms-history__empty { color:#536157; padding:10px 12px; font-size:13px; background:#f7f8f5; border-radius:5px; }
+.ms-history__fields { margin:0; }
+.ms-history__fields>div { display:grid; grid-template-columns:70px minmax(0,1fr); padding:8px; gap:8px; }
+.ms-history__fields>div+div { border-top:1px solid #dce3dc; }
+.ms-history__fields dt { color:#506257; font-weight:600; }
+.ms-history__fields dd { margin:0; }
+.ms-history__fields span { display:block; padding:4px 8px; }
+.ms-history__foot { border-top:1px solid #dbe4dd; }
+.ms-history__foot button,.ms-history-dialog button,.ms-history__more,.ms-history__error button { border:1px solid #b9cabc; border-radius:6px; color:#21382e; background:#fff; padding:6px 12px; font-size:14px; line-height:1.5; }
+.ms-history__foot .ms-history-primary,.ms-history-dialog .ms-history-primary:enabled { background:#155a42; color:#fff; border-color:#155a42; }
+.ms-history .ms-history__notice,.ms-history .ms-history__loading,.ms-history__error { padding:12px 20px; }
+.ms-history__notice { background:#eaf4e9; color:#23563b; }
+.ms-history__error { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#fff1e9; color:#793b2d; }
+.ms-history-dialog { width:min(430px,90vw); max-height:90vh; box-sizing:border-box; padding:24px; border-radius:10px; border:1px solid #b6cabe; color:#21382e; background:#fff; font:15px/1.65 "Microsoft YaHei UI",sans-serif; }
+.ms-history-dialog::backdrop { background:#1f352f66; }
+.ms-history-dialog[open] { display:flex; flex-direction:column; }
+.ms-history-dialog p { min-height:0; overflow:auto; overflow-wrap:anywhere; margin:12px 0 20px; }
+.ms-history-dialog footer { flex:none; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+@container (max-width:620px) {
+  .ms-history__grid { display:block; }
+  .ms-history__list { border-right:0; border-bottom:1px solid #dce3dc; padding:10px; }
+  .ms-history__list h3 { margin:0 4px 6px; }
+  .ms-history__list>div { display:flex; flex-wrap:wrap; gap:4px; max-height:11rem; overflow-y:auto; }
+  .ms-history__list button { flex:0 0 auto; width:auto; padding:6px 9px; margin:0; }
+  .ms-history__comparison,.ms-history__head,.ms-history__foot { padding:13px; }
+  .ms-history__fields>div { grid-template-columns:1fr; gap:3px; }
+}

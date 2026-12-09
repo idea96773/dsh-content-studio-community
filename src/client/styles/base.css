@@ -1,0 +1,166 @@
+/*
+ * dsh-wewrite 面板基础样式（UI chrome）。
+ * 颜色一律 var(--ww-*)（tokens.css 定义于 .dsh-wewrite-panel）；零渐变、零裸 hex。
+ * 线框分层优先于阴影；阴影仅浮层（--ww-shadow-overlay/modal）。
+ */
+
+.dsh-wewrite-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+  height: 100%;
+  background: var(--ww-bg);
+  color: var(--ww-fg);
+  font-family: var(--ww-font-ui);
+  font-size: var(--ww-text-base);
+  line-height: var(--ww-leading-ui);
+  letter-spacing: var(--ww-tracking-none);
+}
+
+.ww-root,
+.ww-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.ww-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* v0.2 底色分区（uiux-redesign-v2 §1a-2）：冷灰工作台底，白卡浮其上 */
+  background: var(--ww-bg-page);
+  padding: var(--ww-space-5) var(--ww-space-6) var(--ww-content-pad-bottom);
+  scroll-padding-bottom: var(--ww-content-pad-bottom);
+}
+
+/* 工作区路由满铺态（uiux-workbench-delta §2-3）：padding 归零，左栏与主区各自管理内边距与滚动 */
+.ww-content--flush {
+  padding: 0;
+  display: flex;
+  overflow: hidden;
+  background: var(--ww-bg-page);
+}
+
+/* ---------- 页头工具行（v2 §1a-2：标题与动作合并 40px 单行，无独立大标题行） ---------- */
+
+.ww-pagebar {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-space-3);
+  min-height: var(--ww-toolrow-h);
+  margin-bottom: var(--ww-space-4);
+}
+
+.ww-pagebar__title {
+  margin: 0;
+  font-size: var(--ww-text-md);
+  font-weight: var(--ww-weight-medium);
+}
+
+/* Bluewash §4-2（uiux-color-theme-design）：8px 域识别点，圆点不是侧条。
+ * 写作域默认 accent；data-view 变体覆盖（选题=橙 / 定时=青）。
+ * 纯 CSS 圆点，非图标、非 emoji；只给域页加，设置页不加。 */
+.ww-pagebar__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ww-radius-full);
+  background: var(--ww-accent);
+}
+.ww-pagebar__dot[data-view='topics'] { background: var(--ww-view-topics); }
+.ww-pagebar__dot[data-view='schedule'] { background: var(--ww-view-schedule); }
+
+.ww-pagebar__count {
+  font-family: var(--ww-font-code);
+  font-size: var(--ww-text-sm);
+  color: var(--ww-fg-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ww-pagebar__meta { font-size: var(--ww-text-sm); color: var(--ww-fg-tertiary); }
+
+.ww-pagebar__spacer { flex: 1; }
+
+.ww-pagebar__aside { display: flex; align-items: center; gap: var(--ww-space-2); }
+
+.ww-link {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--ww-text-sm);
+  color: var(--ww-accent);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ww-space-1);
+}
+
+.ww-link:hover { color: var(--ww-accent-hover); text-decoration: underline; }
+
+/* ---------- 等宽信息带 / 状态 ---------- */
+
+.ww-code {
+  font-family: var(--ww-font-code);
+  font-size: var(--ww-text-xs);
+  background: var(--ww-code-bg);
+  color: var(--ww-fg);
+  border-radius: var(--ww-radius-sm);
+  padding: 1px var(--ww-space-2);
+  letter-spacing: var(--ww-tracking-none);
+  white-space: nowrap;
+}
+
+.ww-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ww-space-2);
+  font-size: var(--ww-text-sm);
+  white-space: nowrap;
+}
+
+.ww-status__hollow {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ww-radius-full);
+  border: var(--ww-border-width) solid var(--ww-border-strong);
+  background: none;
+}
+
+.ww-status__label { color: var(--ww-fg-secondary); }
+
+/* ---------- 焦点环 / 动效工具 / 读屏 ---------- */
+
+.dsh-wewrite-panel button:focus-visible,
+.dsh-wewrite-panel a:focus-visible,
+.dsh-wewrite-panel input:focus-visible,
+.dsh-wewrite-panel [tabindex]:focus-visible {
+  outline: none;
+  box-shadow: var(--ww-focus-ring);
+  /* v0.2（uiux-redesign-v2 §3-10）：inherit 跟随元素自身圆角，消除聚焦瞬间 4px 跳变 */
+  border-radius: inherit;
+}
+
+@keyframes ww-spin { to { transform: rotate(360deg); } }
+
+.ww-spin { animation: ww-spin 1s linear infinite; }
+.ww-rotate-180 { transform: rotate(180deg); }
+
+.ww-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ww-modal-note { margin: 0; color: var(--ww-fg-secondary); font-size: var(--ww-text-sm); display: flex; align-items: center; gap: var(--ww-space-2); }

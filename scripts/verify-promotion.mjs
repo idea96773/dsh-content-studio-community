@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+const pkg=read(new URL('../release/package.json',import.meta.url)), manifest=read('manifest.json');
+const candidate=process.argv.includes('--candidate');
+assert.match(pkg.version,/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:beta|rc)\.[1-9]\d*)?$/);
+assert.equal(pkg.name,'@idea96773/dsh-content-studio');
+if (!candidate) {
+  assert.equal(pkg.studioEdition,'general','只允许通用产品进入公开晋级');
+  assert.equal(pkg.private,false,'仅经清权且经审阅改为允许公开的产品可晋级');
+  assert.equal(process.env.GITHUB_REF_NAME,'v'+pkg.version);
+  assert.match(process.env.APPROVED_SHA256 ?? '',/^[a-f0-9]{64}$/);
+  assert.equal(manifest.sha256,process.env.APPROVED_SHA256);
+  assert.equal(manifest.sha256,process.env.VERIFIED_PRODUCT_SHA256,'待核对保护环境中的实测包摘要');
+  assert.equal(pkg.repository.url,'git+https://github.com/'+process.env.GITHUB_REPOSITORY+'.git');
+}
+assert.equal(manifest.source,execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim());
+
+assert.equal(manifest.dirty,false);
+assert.equal(manifest.version,pkg.version);
+assert.equal(manifest.name,pkg.name);
+assert.equal(manifest.filename,'idea96773-dsh-content-studio-'+pkg.version+'.tgz');
+assert.equal(fs.readFileSync(manifest.filename+'.sha256','utf8').trim(),manifest.sha256+'  '+manifest.filename);
+assert.deepEqual(fs.readdirSync('.').filter(f=>f.endsWith('.tgz')),[manifest.filename]);
+assert.equal(manifest.sha256,createHash('sha256').update(fs.readFileSync(manifest.filename)).digest('hex'));
+const packed=JSON.parse(execFileSync('tar',['-xOzf',manifest.filename,'package/package.json'],{encoding:'utf8'}));
+assert.equal(packed.name,pkg.name);
+assert.equal(packed.version,pkg.version);
+assert.equal(packed.private,pkg.private);
+assert.equal(packed.studioEdition,pkg.studioEdition);
+assert.equal(packed.repository.url,pkg.repository.url);
+const files=execFileSync('tar',['-tzf',manifest.filename],{encoding:'utf8'}).trim().split(/\r?\n/).map(name=>name.replace(/^package\//,''));
+assert.deepEqual(files.sort(),[...manifest.files].sort());
+assert.deepEqual(pkg.dsh,packed.dsh);
+const source=JSON.parse(execFileSync('tar',['-xOzf',manifest.filename,'package/SOURCE.json'],{encoding:'utf8'}));
+assert.equal(source.commit,manifest.source);
+assert.equal(source.dirty,false);
+assert.equal(source.repository,pkg.repository.url);
+assert.equal(source.version,pkg.version);
+assert.equal(source.name,pkg.name);
+assert.deepEqual(manifest.components,JSON.parse(execFileSync('tar',['-xOzf',manifest.filename,'package/COMPONENTS.json'],{encoding:'utf8'})));
+console.log('Verified',pkg.name,pkg.version,manifest.sha256);

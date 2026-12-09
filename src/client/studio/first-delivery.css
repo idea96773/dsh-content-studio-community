@@ -1,0 +1,157 @@
+.release-page {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.release-page .cs-heading {
+  margin-bottom: 0;
+}
+
+.release-page .cs-heading h1 {
+  font-size: 26px;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+}
+
+.release-page .release-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.release-card {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid var(--cs-line, #dce3dd);
+  border-radius: 10px;
+  padding: 18px 20px;
+  color: var(--cs-ink, #202f2c);
+  display: grid;
+  gap: 12px;
+}
+
+.release-card h2 {
+  font-size: 16px;
+  font-weight: 650;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.release-card small,
+.release-card p {
+  font-size: 13px;
+  color: var(--cs-muted, #586b60);
+  margin: 0;
+  line-height: 1.55;
+}
+
+.release-item,
+.release-actions,
+.release-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.release-item {
+  border-top: 1px solid #edf1ed;
+  padding: 10px 0 0;
+  justify-content: space-between;
+}
+
+.release-item:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.release-item small {
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.release-field {
+  display: grid;
+  gap: 5px;
+  margin: 4px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #263c32;
+}
+
+.release-field input,
+.release-field textarea,
+.release-field select {
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #c2cfc5;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font: 400 13px/1.45 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  color: var(--cs-ink, #202f2c);
+  background: #ffffff;
+}
+
+.release-field input:focus,
+.release-field textarea:focus,
+.release-field select:focus {
+  outline: none;
+  border-color: var(--cs-green, #0c6351);
+  box-shadow: 0 0 0 2px rgba(12, 99, 81, 0.2);
+}
+
+.release-source {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 45vh;
+  overflow: auto;
+  background: #f8faf7;
+  border: 1px solid #e4ebe5;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font: 12px/1.65 ui-monospace, 'Cascadia Code', Consolas, monospace;
+  margin: 0;
+}
+
+.release-error {
+  background: #fef2f0;
+  border: 1px solid #f2c4bc;
+  border-radius: 8px;
+  color: #9a2c1f;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin: 0;
+}
+
+.release-bar {
+  justify-content: flex-start;
+  padding: 7px 14px;
+  background: #f3f7f2;
+  border-bottom: 1px solid #d7e0d8;
+}
+
+.release-bar button {
+  border: 0;
+  background: transparent;
+  color: #365c48;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.release-bar button[aria-current='page'] {
+  background: #dfede1;
+  font-weight: 650;
+}
+
+@container (max-width: 830px) {
+  .release-page .release-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

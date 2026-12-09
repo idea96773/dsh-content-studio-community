@@ -1,0 +1,8 @@
+node_modules/
+/lib/
+dist-release/
+coverage/
+tmp/
+*.log
+.env*
+.npmrc

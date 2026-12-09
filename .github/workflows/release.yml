@@ -1,0 +1,106 @@
+name: Product release
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        description: 私有候选、已批准 GitHub 发行或同步已发行包至 npm
+        options: [candidate, github, npm]
+        default: candidate
+      candidate_run:
+        description: GitHub 晋级时填写已验收的 candidate 工作流运行编号
+        type: string
+      approved_sha256:
+        description: 晋级时填写负责人核对过的 TGZ SHA-256
+        type: string
+env:
+  APPROVED_SHA256: ${{ inputs.approved_sha256 }}
+permissions:
+  contents: read
+concurrency:
+  group: product-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  gate:
+    uses: ./.github/workflows/ci.yml
+  candidate:
+    if: inputs.action == 'candidate'
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run release:candidate
+      - run: cd dist-release && node ../scripts/verify-promotion.mjs --candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-${{ github.sha }}
+          path: dist-release/
+          if-no-files-found: error
+  github:
+    if: inputs.action == 'github' && github.ref_type == 'tag' && github.event.repository.private == false && github.repository != 'idea96773/dsh-content-studio' && vars.ENABLE_PRODUCT_RELEASE == 'true'
+    needs: gate
+    environment: product-release
+    env:
+      VERIFIED_PRODUCT_SHA256: ${{ vars.VERIFIED_PRODUCT_SHA256 }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require a successful candidate of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.candidate_run }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -e --arg sha "$GITHUB_SHA" '
+            .head_sha==$sha and .conclusion=="success" and .event=="workflow_dispatch" and .path==".github/workflows/release.yml"'
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-${{ github.sha }}
+          path: dist-release
+          run-id: ${{ inputs.candidate_run }}
+          github-token: ${{ github.token }}
+      - name: Publish approved tag and verified candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist-release
+          node ../scripts/verify-promotion.mjs
+          flags=()
+          [[ "$GITHUB_REF_NAME" != *-* ]] || flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file release-notes.md "${flags[@]}" *.tgz *.sha256 manifest.json dependency-licenses.json recovery.md
+  npm:
+    if: inputs.action == 'npm' && github.ref_type == 'tag' && github.event.repository.private == false && github.repository != 'idea96773/dsh-content-studio' && vars.ENABLE_PRODUCT_RELEASE == 'true'
+    needs: gate
+    environment: npm-publish
+    env:
+      VERIFIED_PRODUCT_SHA256: ${{ vars.VERIFIED_PRODUCT_SHA256 }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11.6.2 --ignore-scripts
+      - name: Publish the existing GitHub Release bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir published
+          cd published
+          gh release download "$GITHUB_REF_NAME" --pattern '*.tgz' --pattern '*.sha256' --pattern manifest.json
+          node ../scripts/verify-promotion.mjs
+          channel=latest
+          [[ "$GITHUB_REF_NAME" != *-* ]] || channel=beta
+          npm publish ./*.tgz --access public --tag "$channel" --provenance --ignore-scripts
