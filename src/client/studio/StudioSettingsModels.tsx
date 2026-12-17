@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CREDENTIAL_REFS,
   DEFAULT_PROVIDER_MODELS,
@@ -530,6 +530,15 @@ export function TextModelCard({ view, rpc, accountId, onUpdated, onRefresh }: Mo
   );
 }
 
+// Match the canonical address returned by the host, including implicit HTTPS ports.
+function matchesImageBase(input: string, checked: string) {
+  try {
+    return new URL(input.trim()).href.replace(/\/+$/, '') === checked;
+  } catch {
+    return false;
+  }
+}
+
 export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: ModelsProps) {
   const [chain, setChain] = useState<ImageProviderConfig[]>([...view.settings.imageProviders]);
   const [selectedId, setSelectedId] = useState<ImageProviderId>(
@@ -542,6 +551,7 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState<'local' | 'access' | null>(null);
   const [testResult, setTestResult] = useState<ImageProviderTestResult | null>(null);
+  const checkRevision = useRef(0);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
@@ -561,10 +571,16 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
 
   useEffect(() => {
     setApiKey('');
-    setTestResult(view.lastImageQueryTests[selectedId] ?? null);
     setNotice('');
     setError('');
   }, [selectedId]);
+
+  useEffect(() => {
+    // A delayed reply belongs to the form that initiated it.
+    checkRevision.current++;
+    setTestResult(null);
+    setTesting(null);
+  }, [selectedId, model, baseUrl, apiKey, view, accountId]);
 
   const supportsAspects = isStudioImageModel(selectedId, model.trim() || DEFAULT_PROVIDER_MODELS[selectedId]);
   const savedAspect = selectedId === 'youchuang'
@@ -577,7 +593,12 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
   const credRef = CREDENTIAL_REFS.image(selectedId);
   const credDesc = view.imageCredentials[credRef];
   const realGenActivity = view.modelActivity.images[selectedId];
-  const lastQuery = testResult ?? view.lastImageQueryTests[selectedId] ?? null;
+  const pendingKey = Boolean(apiKey.trim());
+  const checkDisabled = saving || testing !== null || pendingKey;
+  const cached = view.lastImageQueryTests[selectedId];
+  const cachedMatches = meta.supportsModelsEndpoint && cached?.providerId === selectedId &&
+    cached.model === model.trim() && matchesImageBase(baseUrl, cached.baseUrl);
+  const lastQuery = pendingKey || saving ? null : testResult ?? (cachedMatches ? cached : null);
   const primaryProvider = chain[0];
   const primaryId = primaryProvider?.providerId ?? 'openai';
   const primaryHasAspects = isStudioImageModel(primaryId, primaryProvider?.model || DEFAULT_PROVIDER_MODELS[primaryId]);
@@ -646,6 +667,8 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
   }
 
   async function runTest(mode: 'local' | 'access') {
+    if (checkDisabled || (mode === 'access' && !meta.supportsModelsEndpoint)) return;
+    const revision = ++checkRevision.current;
     setTesting(mode);
     setError('');
     setNotice('');
@@ -657,14 +680,15 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
         baseUrl: baseUrl.trim(),
         model: model.trim(),
       });
+      if (revision !== checkRevision.current) return;
       setTestResult(res);
-      if (mode === 'access') {
+      if (res.mode === 'access') {
         await onRefresh();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      if (revision === checkRevision.current) setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setTesting(null);
+      if (revision === checkRevision.current) setTesting(null);
     }
   }
 
@@ -722,7 +746,7 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
                 ? lastQuery.ok
                   ? '模型查询通过'
                   : '模型查询异常'
-                : '尚未查询模型'}
+                : meta.supportsModelsEndpoint ? '尚未查询模型' : '未接入模型查询'}
             </span>
             <span
               className={
@@ -805,7 +829,7 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
                       onClick={() => setModel(preset)}
                     >
                       {preset}
-                      {foundInProbe ? ' · 账号可用' : ''}
+                      {foundInProbe ? ' · 列表已收录' : ''}
                     </button>
                   );
                 })}
@@ -850,17 +874,24 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
             <StudioButton primary disabled={saving} onClick={() => void saveSelectedProvider()}>
               {saving ? '保存中…' : '保存图像供应商配置'}
             </StudioButton>
-            <StudioButton disabled={testing !== null} onClick={() => void runTest('local')}>
+            <StudioButton disabled={checkDisabled} onClick={() => void runTest('local')}>
               {testing === 'local' ? '检查中…' : '本地配置检查'}
             </StudioButton>
-            <StudioButton disabled={testing !== null} onClick={() => void runTest('access')}>
-              <Icon name="plug-zap" size={16} />
-              <span>{testing === 'access' ? '查询中…' : '查询模型权限（免费只读）'}</span>
-            </StudioButton>
+            {meta.supportsModelsEndpoint && (
+              <StudioButton disabled={checkDisabled} onClick={() => void runTest('access')}>
+                <Icon name="plug-zap" size={16} />
+                <span>{testing === 'access' ? '查询中…' : '查询模型权限（免费只读）'}</span>
+              </StudioButton>
+            )}
           </div>
 
           <p className="cs-set-feedback-note">
-            「本地配置检查」用本机测试图片验证解码，不联网。「查询模型权限」只读取 <code>/models</code>，不生成图片。
+            {pendingKey ? '请先保存新密钥，再检查配置。' : <>
+              「本地配置检查」用本机测试图片验证解码，不联网。
+              {meta.supportsModelsEndpoint
+                ? <>「查询模型权限」只读取 <code>/models</code>，不生成图片。</>
+                : '当前供应商未接入只读模型查询，本地检查不验证模型权限。'}
+            </>}
           </p>
 
           {notice ? <p className="cs-set-feedback-ok" role="status">{notice}</p> : null}
@@ -896,7 +927,7 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
               </ul>
               {lastQuery.availableModels && lastQuery.availableModels.length > 0 ? (
                 <span>
-                  本次接口返回的可用图像模型：{lastQuery.availableModels.slice(0, 8).join('、')}
+                  本次查询列出的图像模型：{lastQuery.availableModels.slice(0, 8).join('、')}
                 </span>
               ) : null}
             </div>

@@ -143,6 +143,7 @@ export function classifyTextModelError(
 export class SharedSettingsService {
   private lastTextTestRecord: { readonly key: string; readonly result: TextModelTestResult } | null = null;
   private readonly lastImageQueryMap = new Map<string, ImageProviderTestResult>();
+  private readonly pendingImageChecks = new Map<string, symbol>();
 
   constructor(private readonly deps: SharedSettingsDeps) {}
 
@@ -218,6 +219,7 @@ export class SharedSettingsService {
         this.deps.assertWritableScope(scope);
         const ref = CREDENTIAL_REFS.image(input.providerId);
         await this.deps.workspace.setCredential(ref, input.apiKey, input.expectedBase);
+        this.pendingImageChecks.delete(input.providerId);
         this.lastImageQueryMap.delete(input.providerId);
         const desc = await Promise.resolve(this.deps.credentials.describe(ref));
         return {
@@ -231,7 +233,23 @@ export class SharedSettingsService {
         const input = sharedSettingsCommands[method].parse(raw ?? {});
         const scope = input.account_id === undefined ? this.deps.currentAccount() : input.account_id;
         this.deps.assertWritableScope(scope);
-        return this.testImageProvider(input, signal);
+        const id = input.providerId;
+        const request = Symbol();
+        this.pendingImageChecks.set(id, request);
+        const assertCurrent = () => {
+          signal?.throwIfAborted();
+          if (this.pendingImageChecks.get(id) !== request) {
+            throw new WewriteServiceError('image-check-stale', '图片配置已变化或已有更新的检查，本次结果已丢弃。');
+          }
+        };
+        try {
+          const result = await this.testImageProvider(input, assertCurrent, signal);
+          assertCurrent();
+          if (result.mode === 'access') this.lastImageQueryMap.set(id, result);
+          return result;
+        } finally {
+          if (this.pendingImageChecks.get(id) === request) this.pendingImageChecks.delete(id);
+        }
       }
       case 'settings/shared/testText': {
         const input = sharedSettingsCommands[method].parse(raw ?? {});
@@ -399,13 +417,15 @@ export class SharedSettingsService {
           ...(baseUrl ? { baseUrl: baseUrl.replace(/\/+$/, '') } : {}),
         };
       });
-      for (const entry of normalized) {
-        this.lastImageQueryMap.delete(entry.providerId);
-      }
       patch.imageProviders = normalized;
     }
     if (Object.keys(patch).length > 0) {
       await this.deps.workspace.setConfig(patch, []);
+      if (input.imageProviders !== undefined) {
+        // Invalidate removed providers too, including requests still in flight.
+        this.pendingImageChecks.clear();
+        this.lastImageQueryMap.clear();
+      }
     }
     if (input.imageAspect) await this.deps.workspace.setImageAspect(input.imageAspect.provider, input.imageAspect.ratio);
     return this.read(accountId);
@@ -665,10 +685,12 @@ export class SharedSettingsService {
 
   private async testImageProvider(
     input: ReturnType<(typeof sharedSettingsCommands)['settings/shared/testImage']['parse']>,
+    assertCurrent: () => void,
     signal?: AbortSignal,
   ): Promise<ImageProviderTestResult> {
     const started = Date.now();
     const meta = IMAGE_PROVIDER_META[input.providerId];
+    const localOnly = input.mode === 'local' || !meta.supportsModelsEndpoint;
     const saved = this.deps.workspace.settings.imageProviders.find((p) => p.providerId === input.providerId);
     const rawBaseUrl = (input.baseUrl ?? saved?.baseUrl ?? meta.defaultBaseUrl).trim();
     const model = (input.model ?? saved?.model ?? DEFAULT_PROVIDER_MODELS[input.providerId]).trim();
@@ -680,7 +702,7 @@ export class SharedSettingsService {
     let safeBaseUrl = '';
     try {
       safeBaseUrl = credentialBase(rawBaseUrl);
-      if (input.mode === 'access' && safeBaseUrl !== credentialBase(saved?.baseUrl ?? meta.defaultBaseUrl)) {
+      if (!localOnly && safeBaseUrl !== credentialBase(saved?.baseUrl ?? meta.defaultBaseUrl)) {
         throw new WewriteServiceError('image-base-unsaved', '请先保存所选供应商的 API 地址，再使用该供应商的凭据检查访问权限');
       }
       checks.push({ label: 'HTTPS API 地址校验', ok: true, detail: `符合公网 HTTPS 凭据出口规范（${safeBaseUrl}）` });
@@ -706,7 +728,7 @@ export class SharedSettingsService {
       detail: configured ? `凭据引用 ${ref} 已配置（不回显明文）` : `尚未配置 ${ref}，请先输入并保存 API Key`,
     });
 
-    if (input.mode === 'local') {
+    if (localOnly) {
       const label = '本机图片解码';
       try {
         await checkImageDecoder(signal);
@@ -717,31 +739,10 @@ export class SharedSettingsService {
       }
     }
     const localOk = checks.every((item) => item.ok);
-    if (input.mode === 'local' || !localOk) {
+    if (localOnly || !localOk) {
+      const status = localOk ? '本地配置检查通过' : '本地配置检查未通过，请按提示修正';
       return {
         ok: localOk,
-        providerId: input.providerId,
-        mode: input.mode,
-        billingRisk: 'none',
-        model,
-        baseUrl: safeBaseUrl,
-        testedAt: this.nowIso(),
-        latencyMs: Math.max(1, Date.now() - started),
-        summary: localOk
-          ? '本地配置检查通过（未产生网络请求与计费）。'
-          : '本地配置检查未通过，请按提示修正后再执行模型访问权限检查。',
-        checks,
-      };
-    }
-
-    if (!meta.supportsModelsEndpoint) {
-      checks.push({
-        label: '只读模型权限探测',
-        ok: true,
-        detail: `${meta.label} 不提供免费只读 /models 列表端点，为避免误触发真实生图计费，本测试仅完成本地配置校验。`,
-      });
-      const res: ImageProviderTestResult = {
-        ok: true,
         providerId: input.providerId,
         mode: 'local',
         billingRisk: 'none',
@@ -749,13 +750,16 @@ export class SharedSettingsService {
         baseUrl: safeBaseUrl,
         testedAt: this.nowIso(),
         latencyMs: Math.max(1, Date.now() - started),
-        summary: '本地配置就绪；该供应商不支持免费模型列表探测，未发起计费生图请求。',
+        summary: meta.supportsModelsEndpoint
+          ? `${status}（未联网，未验证模型权限）。`
+          : `${status}。当前供应商未接入只读查询，未验证模型权限。`,
         checks,
       };
-      return res;
     }
 
+    assertCurrent();
     const apiKey = unwrapCredential(await Promise.resolve(this.deps.credentials.resolve(ref, imageTarget(input.providerId, safeBaseUrl))));
+    assertCurrent();
     if (!apiKey) {
       checks.push({ label: '只读模型权限探测', ok: false, detail: '无法从安全凭据库解析 API Key，请重新保存。' });
       const res: ImageProviderTestResult = {
@@ -770,7 +774,6 @@ export class SharedSettingsService {
         summary: '凭据解析为空，请重新录入 API Key。',
         checks,
       };
-      this.lastImageQueryMap.set(input.providerId, res);
       return res;
     }
 
@@ -811,7 +814,6 @@ export class SharedSettingsService {
           summary: `连接探测未通过（HTTP ${response.status}），未产生生图费用。`,
           checks,
         };
-        this.lastImageQueryMap.set(input.providerId, res);
         return res;
       }
 
@@ -862,11 +864,10 @@ export class SharedSettingsService {
         latencyMs,
         summary: foundModel
           ? `模型查询成功：鉴权通过且已发现 ${model}（未产生生图费用；真实生图结果另行记录）。`
-          : `模型查询成功：API 连接与鉴权通过（模型锁定为 ${model}，未产生生图费用）。`,
+          : `模型列表查询成功，未列出 ${model}。该模型的生图权限尚未验证。`,
         checks,
         ...(availableModels.length > 0 ? { availableModels: availableModels.slice(0, 20) } : {}),
       };
-      this.lastImageQueryMap.set(input.providerId, res);
       return res;
     } catch (error) {
       const latencyMs = Math.max(1, Date.now() - started);
@@ -889,7 +890,6 @@ export class SharedSettingsService {
         summary: '连接探测失败，未产生生图费用。',
         checks,
       };
-      this.lastImageQueryMap.set(input.providerId, res);
       return res;
     }
   }
