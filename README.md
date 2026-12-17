@@ -2,9 +2,9 @@
 
 本地优先的 AI 内容生产与运营工作台，运行于 DeepSeek Harness。
 
-**公开 Beta · 0.1.0-beta.12**　[安装与恢复](release/README.md) · [使用指南](docs/user/guide.md) · [反馈问题](https://github.com/idea96773/dsh-content-studio-community/issues)
+**公开 Beta · 0.1.0-beta.13**　[安装与恢复](release/README.md) · [使用指南](docs/user/guide.md) · [反馈问题](https://github.com/idea96773/dsh-content-studio-community/issues)
 
-适合先用样稿试用。请以 GitHub Releases 与 npm 上可核验的版本为准。包上线后，在 Harness 的「插件 → 添加插件」选择 npm 官方源，输入 `@idea96773/dsh-content-studio@0.1.0-beta.12`。
+适合先用样稿试用。请以 GitHub Releases 与 npm 上可核验的版本为准。包上线后，在 Harness 的「插件 → 添加插件」选择 npm 官方源，输入 `@idea96773/dsh-content-studio@0.1.0-beta.13`。
 
 ![在装订与阅读演示账号中从已有标题起稿](docs/user/workspace.png)
 

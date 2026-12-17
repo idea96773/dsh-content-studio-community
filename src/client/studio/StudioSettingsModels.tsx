@@ -860,7 +860,7 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
           </div>
 
           <p className="cs-set-feedback-note">
-            「本地配置检查」不联网；「查询模型权限」仅发起免费只读 <code>/models</code> 探测，不调用真实生图接口，不产生生图费用。
+            「本地配置检查」用本机测试图片验证解码，不联网。「查询模型权限」只读取 <code>/models</code>，不生成图片。
           </p>
 
           {notice ? <p className="cs-set-feedback-ok" role="status">{notice}</p> : null}
@@ -878,7 +878,7 @@ export function ImageModelCard({ view, rpc, accountId, onUpdated, onRefresh }: M
               <div className="cs-set-actions">
                 <strong>{lastQuery.summary}</strong>
                 <span className={lastQuery.ok ? 'cs-set-badge cs-set-badge--ok' : 'cs-set-badge cs-set-badge--err'}>
-                  {lastQuery.mode === 'access' ? '免费 /models 权限探测' : '本地静态检查'}
+                  {lastQuery.mode === 'access' ? '免费 /models 权限探测' : '本地配置检查'}
                 </span>
               </div>
               <div className="cs-set-test-meta">

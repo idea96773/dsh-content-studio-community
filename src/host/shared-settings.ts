@@ -6,6 +6,7 @@
  */
 
 import { imageTarget } from './credential-registry';
+import { checkImageDecoder, LocalImageError } from './providers/image-response';
 import { CREDENTIAL_REFS, STUDIO_IMAGE_PROVIDERS, DEFAULT_PROVIDER_MODELS } from '../shared/image-provider-ids';
 import {
   IMAGE_PROVIDER_META,
@@ -705,6 +706,16 @@ export class SharedSettingsService {
       detail: configured ? `凭据引用 ${ref} 已配置（不回显明文）` : `尚未配置 ${ref}，请先输入并保存 API Key`,
     });
 
+    if (input.mode === 'local') {
+      const label = '本机图片解码';
+      try {
+        await checkImageDecoder(signal);
+        checks.push({ label, ok: true, detail: 'Python 和 Pillow 已成功读取测试图片' });
+      } catch (error) {
+        if (!(error instanceof LocalImageError)) throw error;
+        checks.push({ label, ok: false, detail: error.message });
+      }
+    }
     const localOk = checks.every((item) => item.ok);
     if (input.mode === 'local' || !localOk) {
       return {

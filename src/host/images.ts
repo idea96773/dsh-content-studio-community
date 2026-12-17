@@ -4,7 +4,7 @@
  */
 
 import { legacyAspect, type ImageAspect } from '../shared/image-aspect';
-import { decodeDocument } from './library-decoder';
+import { checkImageDecoder } from './providers/image-response';
 import { imageTarget, type CredentialTarget } from './credential-registry';
 import { randomUUID } from 'node:crypto';
 import { CREDENTIAL_REFS, isStudioImageProvider, type ImageProviderId } from '../shared/image-provider-ids';
@@ -117,6 +117,8 @@ export function createImagesGenerator(deps: ImagesGeneratorDeps): ExtendedImages
     only?: ImageProviderId,
     sizingPrompt?: string,
   ): Promise<ImageRecord> {
+    await checkImageDecoder(signal);
+    signal?.throwIfAborted();
     const { settings, providers, resolveConfig } = await resolveRuntime(only);
     const req: ImageGenRequest = {
       prompt,
@@ -134,10 +136,8 @@ export function createImagesGenerator(deps: ImagesGeneratorDeps): ExtendedImages
       : await runImageFallback(providers.filter(p => p.id !== 'youchuang'), resolveConfig, req);
     const image = outcome.result.images[0];
     if (!image?.buffer.length) throw Error('供应商没有返回可用图片');
-    if (only) {
-      const decoded = await decodeDocument('raster',image.buffer,signal);
-      if (decoded.mime !== image.mime) throw Error('供应商返回的图片格式与实际内容不符');
-    }
+    // The shared transport has already decoded the exact bytes and checked the HTTP MIME.
+    signal?.throwIfAborted();
     return {
       v: 1,
       id: `img_${randomUUID().replaceAll('-', '').slice(0, 12)}`,

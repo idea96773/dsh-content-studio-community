@@ -7,7 +7,7 @@
 
 import { credentialBase, OutboundPolicyError } from '../outbound-address';
 import { publicFetch, readBoundedBytes } from '../outbound-http';
-import { base64Image, remoteImage } from './image-response';
+import { base64Image, LocalImageError, remoteImage } from './image-response';
 import { redactLogText, truncateMessage } from '../redaction';
 import { ImageProviderError, type ImageGenRequest, type ImageGenResult, type ImageProvider, type ResolvedProviderConfig } from './types';
 import type { ImageProviderId } from '../../shared/image-provider-ids';
@@ -59,7 +59,8 @@ async function readImageBytes(
       message: `图片下载返回 HTTP ${response.status}`,
     });
   }
-  return remoteImage(response, signal);
+  // Stop charging download time against local decoding. User cancellation covers both.
+  return remoteImage(response, req.signal, signal);
 }
 
 export async function postJsonImages(input: TransportInput): Promise<ImageGenResult> {
@@ -125,13 +126,13 @@ export async function postJsonImages(input: TransportInput): Promise<ImageGenRes
         try { images.push(await readImageBytes(providerId, item.original_url, req, fetchImpl)); }
         catch (error) {
           req.signal?.throwIfAborted();
-          if (!item.url || item.url === item.original_url) throw error;
+          if (error instanceof LocalImageError || !item.url || item.url === item.original_url) throw error;
           images.push(await readImageBytes(providerId, item.url, req, fetchImpl));
         }
       }
       else if (item?.url) images.push(await readImageBytes(providerId, item.url, req, fetchImpl));
     } catch (error) {
-      if (error instanceof ImageProviderError) throw error;
+      if (error instanceof ImageProviderError || error instanceof LocalImageError) throw error;
       if (error instanceof OutboundPolicyError)
         throw new ImageProviderError({ providerId, code: 'PROVIDER', retryable: false, message: error.message });
       const timedOut = req.signal?.aborted || (error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name));

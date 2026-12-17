@@ -22,6 +22,7 @@ import { CREDENTIAL_REFS, DEFAULT_PROVIDER_MODELS } from '../shared/image-provid
 import { assertBusinessData } from './credential-write-guard';
 import type { ImageRecord } from './domain';
 import { decodeDocument } from './library-decoder';
+import { LocalImageError } from './providers/image-response';
 import type { StorageDomainHandle, StorageDomainService } from './platform';
 import type { WeWriteService } from './service';
 import { WewriteServiceError } from './service-errors';
@@ -1162,6 +1163,7 @@ export class V3VisualsService {
         signal,
       });
     } catch (error) {
+      if (error instanceof LocalImageError) throw error;
       const msg = error instanceof Error ? error.message : String(error);
       throw new WewriteServiceError(
         'slot-image-generate-failed',

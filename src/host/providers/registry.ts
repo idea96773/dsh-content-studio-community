@@ -4,6 +4,7 @@
  */
 
 import type { ImageProviderId } from '../../shared/image-provider-ids';
+import { LocalImageError } from './image-response';
 import { ImageProviderError, type ImageGenRequest, type ImageGenResult, type ImageProvider, type ResolvedProviderConfig } from './types';
 
 export interface ImageAttempt {
@@ -48,6 +49,7 @@ export async function runImageFallback(
         attempts.push({ providerId: provider.id, tries, outcome: 'success', codes });
         return { result, providerId: provider.id, attempts };
       } catch (thrown) {
+        if (thrown instanceof LocalImageError) throw thrown;
         const error =
           thrown instanceof ImageProviderError
             ? thrown

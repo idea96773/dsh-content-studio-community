@@ -9,6 +9,7 @@ import { DailyProduction } from './daily-production';
 import { dailyCommands, type DailyMethod } from '../shared/daily-production';
 import { visualArtRequest } from '../shared/visual-art';
 import { generateVisualArt } from './visual-art';
+import { LocalImageError } from './providers/image-response';
 import { DeliveryStore, type ArticleReader, type DeliveryAccess } from './delivery-store';
 import { progressScope, type ArticleProgress } from '../shared/article-progress';
 import { sourceVersion as progressSourceVersion } from './delivery-content';
@@ -473,6 +474,7 @@ export class StudioAccounts {
     const observed = this.usageObserver(value.account_id)('image', value.provider, model || '供应商默认');
     const activity = this.workspace.modelActivity.images.begin(value.provider);
     const image = await generateVisualArt(value, this.workspace.settings, this.deps, signal, this.workspace.imageAspect(value.provider)).catch(error => {
+      if (error instanceof LocalImageError && error.beforeRequest) throw error;
       if (!signal.aborted) { observed('error'); activity('error'); }
       throw error;
     });
